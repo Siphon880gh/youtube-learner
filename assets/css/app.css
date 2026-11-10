@@ -813,3 +813,5 @@ html[data-theme="night"] .hfab__switch[aria-checked="true"]::after { background:
 .hfab__ico { flex: none; width: 1em; height: 1em; }
 .hfab__ico--ok, .hfab__copy.is-copied .hfab__ico--copy { display: none; }
 .hfab__copy.is-copied .hfab__ico--ok { display: inline-block; }
+html[data-theme="night"] .hfab__role { background: #1e293b; color: #e2e8f0; }
+html[data-theme="night"] .hfab__badge { background: #e2e8f0; color: #0f172a; }

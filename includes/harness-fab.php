@@ -30,6 +30,7 @@ function layout_harness_fab(): void
       <div class="mt-2 overflow-hidden rounded-lg border border-slate-200 divide-y divide-slate-200">
         <h3><button type="button" class="<?= $tileBtn ?>" id="hfab-t-about" aria-expanded="false" aria-controls="hfab-p-about" data-hfab-tile="about"><span>How to add or edit with AI</span><?= $chev ?></button></h3>
         <div class="px-3 pt-2 pb-1" id="hfab-p-about" role="region" aria-labelledby="hfab-t-about" data-hfab-body="about" hidden>
+          <p class="hfab__role mb-3 rounded-lg bg-slate-100 px-3 py-2 font-semibold text-slate-900"><span class="hfab__badge mr-1 inline-block rounded-full bg-slate-900 px-2 py-px align-[1px] text-[0.7rem] font-bold uppercase tracking-wide text-white">Primary</span> This is where the app&rsquo;s main content comes from: lessons made from YouTube video URLs (saved in <code class="font-mono text-xs">data/lessons/</code>).</p>
           <p class="text-slate-600">YouTube Learner has no built-in AI, which keeps it free. Use the AI tool you already have, with your own tokens:</p>
           <ol class="mt-3 list-decimal space-y-2 pl-5">
             <li>Open system search (<kbd class="hfab__kbd">&#8984;</kbd>&nbsp;<kbd class="hfab__kbd">Space</kbd> for Spotlight on a Mac, or the Windows search box) and find the folder named:
