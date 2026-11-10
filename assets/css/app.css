@@ -785,3 +785,13 @@ html[data-theme="night"] .yt-player-motif__ticks span {
 html[data-theme="night"] .yt-thumb__play {
   background: rgb(2 6 23 / 0.4);
 }
+
+/* Floating "Add / edit with AI" helper (harness-first) */
+.hfab__panel[hidden] { display: none !important; }
+.hfab__kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .75em; padding: .05rem .35rem; border: 1px solid currentColor; border-radius: 4px; }
+@media (max-width: 639px) {
+  .hfab__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hfab__toggle { width: 3rem; height: 3rem !important; padding: 0 !important; justify-content: center; }
+}
+html[data-theme="night"] .hfab__panel { border-color: #334155; }
+@media print { .hfab { display: none !important; } }

@@ -5,6 +5,8 @@ declare(strict_types=1);
  * Shared HTML layout helpers.
  */
 
+require_once __DIR__ . '/harness-fab.php';
+
 function layout_header(string $title, array $opts = []): void
 {
     $app = env('APP_NAME', 'YouTube Learner');
@@ -84,8 +86,10 @@ function layout_footer(array $opts = []): void
       </p>
     </div>
   </footer>
+  <?php layout_harness_fab(); ?>
   <script src="assets/js/storage.js" defer></script>
   <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/harness-fab.js" defer></script>
   <?php foreach ($scripts as $src): ?>
   <script src="<?= e($src) ?>" defer></script>
   <?php endforeach; ?>
