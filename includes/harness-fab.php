@@ -14,7 +14,12 @@ function layout_harness_fab(): void
     $focus = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2';
     $tileBtn = 'flex w-full items-center justify-between gap-2 bg-slate-50 px-3 py-2 text-left font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900';
     $chev = '<svg class="hfab__chev shrink-0" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    $smallBtn = 'rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed ' . $focus;
+    $ico = static function (string $body, string $cls = 'hfab__ico'): string {
+        return '<svg class="' . $cls . '" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $body . '</svg>';
+    };
+    $copyIco = $ico('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', 'hfab__ico hfab__ico--copy') . $ico('<path d="M20 6 9 17l-5-5"/>', 'hfab__ico hfab__ico--ok');
+    $clearIco = $ico('<circle cx="12" cy="12" r="9.5"/><path d="m15 9-6 6M9 9l6 6"/>');
+    $smallBtn = 'hfab__copy inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed ' . $focus;
     ?>
   <div class="hfab fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-40 flex flex-col items-end gap-2" data-hfab data-hfab-app-id="trainer/youtube-learner" data-hfab-folder="<?= e($dir) ?>">
     <section id="hfab-panel" class="hfab__panel w-[min(24rem,calc(100vw-2rem))] max-h-[78vh] overflow-auto rounded-xl border border-slate-200 bg-white text-slate-800 shadow-lg p-4 text-sm leading-relaxed" role="dialog" aria-modal="false" aria-labelledby="hfab-title" hidden data-hfab-panel>
@@ -30,7 +35,7 @@ function layout_harness_fab(): void
             <li>Open system search (<kbd class="hfab__kbd">&#8984;</kbd>&nbsp;<kbd class="hfab__kbd">Space</kbd> for Spotlight on a Mac, or the Windows search box) and find the folder named:
               <span class="mt-1.5 flex flex-wrap items-center gap-2">
                 <code class="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900" data-hfab-dir><?= e($dir) ?></code>
-                <button type="button" class="<?= $smallBtn ?>" data-hfab-copy="<?= e($dir) ?>" aria-label="Copy folder name <?= e($dir) ?>">Copy</button>
+                <button type="button" class="<?= $smallBtn ?>" data-hfab-copy="<?= e($dir) ?>" aria-label="Copy folder name <?= e($dir) ?>"><?= $copyIco ?><span>Copy</span></button>
               </span>
             </li>
             <li>Open that folder in <strong>Cursor</strong>, <strong>Claude Code</strong>, or your favorite AI harness.</li>
@@ -45,7 +50,7 @@ function layout_harness_fab(): void
           <label class="mt-2 block text-xs font-semibold text-slate-700" for="hfab-path">Full path to your <code class="font-mono"><?= e($dir) ?></code> folder</label>
           <span class="mt-1 flex flex-wrap items-center gap-2">
             <input class="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 <?= $focus ?>" id="hfab-path" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/Users/you/&hellip;/<?= e($dir) ?>" data-hfab-path>
-            <button type="button" class="<?= $smallBtn ?>" data-hfab-clear aria-label="Clear saved folder path">Clear</button>
+            <button type="button" class="<?= $smallBtn ?>" data-hfab-clear aria-label="Clear saved folder path"><?= $clearIco ?><span>Clear</span></button>
           </span>
           <p class="mt-1 text-xs text-slate-500">Mac: right-click the folder in Finder, hold <kbd class="hfab__kbd">Option</kbd>, choose <em>Copy &hellip; as Pathname</em>. Windows: <kbd class="hfab__kbd">Shift</kbd> + right-click, <em>Copy as path</em>.</p>
           <div class="mt-3 flex items-center gap-2 text-xs">
@@ -55,7 +60,7 @@ function layout_harness_fab(): void
           </div>
           <span class="mt-2 flex flex-wrap items-center gap-2">
             <code class="hfab__out min-w-0 flex-1 rounded-md border border-dashed border-slate-300 bg-slate-50 px-2 py-1 font-mono text-xs text-slate-900" data-hfab-out aria-live="polite"></code>
-            <button type="button" class="<?= $smallBtn ?>" data-hfab-out-copy>Copy</button>
+            <button type="button" class="<?= $smallBtn ?>" data-hfab-out-copy><?= $copyIco ?><span>Copy</span></button>
           </span>
           <p class="mt-1 text-xs text-slate-500" data-hfab-out-hint hidden>Paste the command into a terminal, or the path into your AI tool&rsquo;s Open Folder.</p>
         </div>

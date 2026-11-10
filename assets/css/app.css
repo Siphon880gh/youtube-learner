@@ -810,3 +810,6 @@ html[data-theme="night"] .hfab__mode.is-on { color: #e2e8f0; }
 html[data-theme="night"] .hfab__switch { background: #1e293b; border-color: #334155; }
 html[data-theme="night"] .hfab__switch[aria-checked="true"] { background: #e2e8f0; border-color: #e2e8f0; }
 html[data-theme="night"] .hfab__switch[aria-checked="true"]::after { background: #0f172a; }
+.hfab__ico { flex: none; width: 1em; height: 1em; }
+.hfab__ico--ok, .hfab__copy.is-copied .hfab__ico--copy { display: none; }
+.hfab__copy.is-copied .hfab__ico--ok { display: inline-block; }

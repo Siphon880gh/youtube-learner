@@ -106,8 +106,9 @@
       var ok = false; try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
       document.body.removeChild(ta); return ok;
     }
+    function flash(b) { b.classList.add('is-copied'); clearTimeout(b._hfabT); b._hfabT = setTimeout(function () { b.classList.remove('is-copied'); }, 1600); }
     function copy(text, what, back) {
-      function done(ok) { if (status) status.textContent = ok ? 'Copied ' + what + '.' : 'Copy failed. Select the text and copy it.'; if (back) back.focus(); }
+      function done(ok) { if (status) status.textContent = ok ? 'Copied ' + what + '.' : 'Copy failed. Select the text and copy it.'; if (back) { back.focus(); if (ok) flash(back); } }
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
       else done(fallbackCopy(text));
     }
