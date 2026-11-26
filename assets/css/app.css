@@ -815,3 +815,13 @@ html[data-theme="night"] .hfab__switch[aria-checked="true"]::after { background:
 .hfab__copy.is-copied .hfab__ico--ok { display: inline-block; }
 html[data-theme="night"] .hfab__role { background: #1e293b; color: #e2e8f0; }
 html[data-theme="night"] .hfab__badge { background: #e2e8f0; color: #0f172a; }
+
+/* Learning-retention UI tokens (popover, corner buttons, progress sheet, Complete card) */
+:root {
+  --rt-yt-surface: #ffffff; --rt-yt-ink: #334155; --rt-yt-heading: #0f172a; --rt-yt-muted: #64748b;
+  --rt-yt-line: #e2e8f0; --rt-yt-accent: #0f172a; --rt-yt-accent-ink: #ffffff; --rt-yt-accent-soft: #f1f5f9;
+}
+html[data-theme="night"] {
+  --rt-yt-surface: #1e293b; --rt-yt-ink: #cbd5e1; --rt-yt-heading: #f1f5f9; --rt-yt-muted: #94a3b8;
+  --rt-yt-line: #334155; --rt-yt-accent: #e2e8f0; --rt-yt-accent-ink: #0b1220; --rt-yt-accent-soft: #273449;
+}

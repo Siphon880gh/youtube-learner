@@ -55,6 +55,7 @@
         var fresh = C.updateBadges(r, { modulesFinished: 0 });
         save(r);
         if (fresh.length) C.ui.banner('Badge earned: ' + fresh.map(function (b) { return b.name; }).join(', ') + '.');
+        if (C.ui.refreshChrome) C.ui.refreshChrome();
       }
     });
     // A local lesson hydrates its title after load; refresh the unit title before the click.
@@ -81,6 +82,13 @@
       var wrap = list.closest('section');
       wrap.parentNode.insertBefore(sec, wrap);
     }
+    C.ui.renderHome(sec, homeCfg());
+    var rv = sec.querySelector('[data-rt-reviews] a');
+    if (rv) rv.textContent = 'Review ' + dueCount + ' due card' + (dueCount === 1 ? '' : 's');
+  }
+
+  /** One cfg for the Home card, the welcome popover and the corner progress panel. */
+  function homeCfg() {
     var r = get();
     var cat = catalog(r);
     var order = cat.map(function (u) { return u.id; }).reverse(); // oldest import first
@@ -92,16 +100,15 @@
       var rec = C.categoryRecency(r, cat);
       stale = C.staleCategories(rec, 14).map(function (k) { return { key: k, days: rec[k].ago.days }; });
     }
-    C.ui.renderHome(sec, {
-      get: get, save: save, labels: LABELS, quizGoal: false,
+    return {
+      get: get, save: save, labels: LABELS, quizGoal: false, title: 'YouTube Learner',
+      theme: { surface: 'var(--rt-yt-surface)', ink: 'var(--rt-yt-ink)', heading: 'var(--rt-yt-heading)', muted: 'var(--rt-yt-muted)', line: 'var(--rt-yt-line)', accent: 'var(--rt-yt-accent)', accentInk: 'var(--rt-yt-accent-ink)', accentSoft: 'var(--rt-yt-accent-soft)', radius: '12px', font: 'Inter, ui-sans-serif, system-ui, sans-serif' },
       continueHref: next ? unitHref(next.id) : null, continueTitle: next ? next.title : '',
       modules: cat.length ? [{ title: 'your lessons', total: cat.length, remaining: cat.length - done }] : [],
       dueReviews: HAS.review ? dueCount : 0, reviewHref: 'review.php',
       diaryHref: HAS.diary ? 'diary.php' : null, stale: stale, badges: true,
       onReminder: function () { if (HAS.reminders) schedule(); }
-    });
-    var rv = sec.querySelector('[data-rt-reviews] a');
-    if (rv) rv.textContent = 'Review ' + dueCount + ' due card' + (dueCount === 1 ? '' : 's');
+    };
   }
 
   var dueCount = 0;
@@ -167,6 +174,7 @@
   document.addEventListener('learnyt:lessons-rendered', function (e) { if (global.LearnytRetention.onLessons) global.LearnytRetention.onLessons((e.detail && e.detail.lessons) || []); });
   function boot() {
     initLessonPage(); loadDue(); schedule(); initDiary();
+    if (C.ui.mountChrome) C.ui.mountChrome(homeCfg);
     // storage.js may have rendered the Home list before this deferred script loaded.
     if (global.LEARNYT_RENDERED_LESSONS && global.LearnytRetention.onLessons) global.LearnytRetention.onLessons(global.LEARNYT_RENDERED_LESSONS);
   }
