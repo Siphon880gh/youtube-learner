@@ -156,12 +156,17 @@
     });
   }
 
+  function initDiary() {
+    var box = document.getElementById('rt-diary');
+    if (!box) return;
+    C.ui.renderDiary(box, { get: get, hrefFor: unitHref, emptyText: 'Nothing completed yet. Use Mark lesson complete at the end of a lesson.' });
+  }
 
-  var HAS = { review: true, reminders: true, recency: true, diary: false };
+  var HAS = { review: true, reminders: true, recency: true, diary: true };
   global.LearnytRetention = { get: get, onLessons: onLessons };
   document.addEventListener('learnyt:lessons-rendered', function (e) { if (global.LearnytRetention.onLessons) global.LearnytRetention.onLessons((e.detail && e.detail.lessons) || []); });
   function boot() {
-    initLessonPage(); loadDue(); schedule();
+    initLessonPage(); loadDue(); schedule(); initDiary();
     // storage.js may have rendered the Home list before this deferred script loaded.
     if (global.LEARNYT_RENDERED_LESSONS && global.LearnytRetention.onLessons) global.LearnytRetention.onLessons(global.LEARNYT_RENDERED_LESSONS);
   }

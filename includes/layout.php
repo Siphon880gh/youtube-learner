@@ -62,6 +62,7 @@ function layout_header(string $title, array $opts = []): void
       <nav class="flex items-center gap-1 text-sm" aria-label="Primary">
         <a href="index.php" class="px-3 py-1.5 rounded-md <?= $active === 'home' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?> focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900">Lessons</a>
         <a href="review.php" class="px-3 py-1.5 rounded-md <?= $active === 'review' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?> focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900">Review</a>
+        <a href="diary.php" class="px-3 py-1.5 rounded-md <?= $active === 'diary' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?> focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900">Diary</a>
       </nav>
     </div>
   </header>
