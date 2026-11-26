@@ -103,6 +103,7 @@
     return {
       get: get, save: save, labels: LABELS, quizGoal: false, title: 'YouTube Learner',
       theme: { surface: 'var(--rt-yt-surface)', ink: 'var(--rt-yt-ink)', heading: 'var(--rt-yt-heading)', muted: 'var(--rt-yt-muted)', line: 'var(--rt-yt-line)', accent: 'var(--rt-yt-accent)', accentInk: 'var(--rt-yt-accent-ink)', accentSoft: 'var(--rt-yt-accent-soft)', radius: '12px', font: 'Inter, ui-sans-serif, system-ui, sans-serif' },
+      highlight: { cards: 'li[data-rt-unit]', idOf: function (li) { return li.getAttribute('data-rt-unit'); } },
       continueHref: next ? unitHref(next.id) : null, continueTitle: next ? next.title : '',
       modules: cat.length ? [{ title: 'your lessons', total: cat.length, remaining: cat.length - done }] : [],
       dueReviews: HAS.review ? dueCount : 0, reviewHref: 'review.php',
