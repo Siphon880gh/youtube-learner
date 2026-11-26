@@ -104,15 +104,25 @@
     if (rv) rv.textContent = 'Review ' + dueCount + ' due card' + (dueCount === 1 ? '' : 's');
   }
 
+  var dueCount = 0;
+  /** Due cards from the existing server SRS (the Review page). Browser-only cards wait for a sync, so they are not counted. */
+  function loadDue() {
+    dueCount = 0;
+    if (!global.fetch) return;
+    fetch('api/srs.php?action=due', { headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.ok ? res.json() : { items: [] }; })
+      .then(function (d) { dueCount = ((d && d.items) || []).length; drawHome(); })
+      .catch(function () {});
+  }
 
 
 
 
-  var HAS = { review: false, reminders: false, recency: false, diary: false };
+  var HAS = { review: true, reminders: false, recency: false, diary: false };
   global.LearnytRetention = { get: get, onLessons: onLessons };
   document.addEventListener('learnyt:lessons-rendered', function (e) { if (global.LearnytRetention.onLessons) global.LearnytRetention.onLessons((e.detail && e.detail.lessons) || []); });
   function boot() {
-    initLessonPage();
+    initLessonPage(); loadDue();
     // storage.js may have rendered the Home list before this deferred script loaded.
     if (global.LEARNYT_RENDERED_LESSONS && global.LearnytRetention.onLessons) global.LearnytRetention.onLessons(global.LEARNYT_RENDERED_LESSONS);
   }
