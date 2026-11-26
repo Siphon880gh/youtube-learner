@@ -90,6 +90,8 @@ function layout_footer(array $opts = []): void
   <script src="assets/js/storage.js" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/harness-fab.js" defer></script>
+  <script src="assets/js/retention-core.js" defer></script>
+  <script src="assets/js/retention.js" defer></script>
   <?php foreach ($scripts as $src): ?>
   <script src="<?= e($src) ?>" defer></script>
   <?php endforeach; ?>

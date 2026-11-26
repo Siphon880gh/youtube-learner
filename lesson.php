@@ -545,6 +545,8 @@ layout_header($title, array('nav' => 'home'));
   // Pass lesson bootstrap for app.js (no secrets)
   window.LEARNYT = {
     videoId: <?= json_encode($videoId, JSON_UNESCAPED_SLASHES) ?>,
+    title: <?= json_encode((string) ($video['title'] ?? ''), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+    channel: <?= json_encode((string) ($video['channel'] ?? ''), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
     embedId: <?= json_encode($embedId, JSON_UNESCAPED_SLASHES) ?>,
     start: <?= (int) $embedStart ?>,
     seg: <?= json_encode($segParam) ?>,
