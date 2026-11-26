@@ -115,14 +115,20 @@
       .catch(function () {});
   }
 
+  function schedule() {
+    var r = get();
+    var cat = catalog(r);
+    var nextId = C.nextUnit(r, cat.map(function (u) { return u.id; }).reverse());
+    C.ui.scheduleReminder({ get: get, save: save, title: 'YouTube Learner', body: 'Time for today\u2019s lesson.', href: nextId ? unitHref(nextId) : 'index.php' });
+  }
 
 
 
-  var HAS = { review: true, reminders: false, recency: false, diary: false };
+  var HAS = { review: true, reminders: true, recency: false, diary: false };
   global.LearnytRetention = { get: get, onLessons: onLessons };
   document.addEventListener('learnyt:lessons-rendered', function (e) { if (global.LearnytRetention.onLessons) global.LearnytRetention.onLessons((e.detail && e.detail.lessons) || []); });
   function boot() {
-    initLessonPage(); loadDue();
+    initLessonPage(); loadDue(); schedule();
     // storage.js may have rendered the Home list before this deferred script loaded.
     if (global.LEARNYT_RENDERED_LESSONS && global.LearnytRetention.onLessons) global.LearnytRetention.onLessons(global.LEARNYT_RENDERED_LESSONS);
   }
