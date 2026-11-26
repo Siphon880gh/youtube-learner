@@ -122,9 +122,42 @@
     C.ui.scheduleReminder({ get: get, save: save, title: 'YouTube Learner', body: 'Time for today\u2019s lesson.', href: nextId ? unitHref(nextId) : 'index.php' });
   }
 
+  function decorateList() {
+    var list = document.getElementById('lesson-list');
+    if (!list) return;
+    C.ui.injectStyles();
+    var r = get();
+    Array.prototype.forEach.call(list.querySelectorAll('li[data-rt-unit]'), function (li) {
+      var c = r.completions[li.getAttribute('data-rt-unit')];
+      var old = li.querySelector('.rt-ago');
+      if (old) old.remove();
+      var h3 = li.querySelector('h3');
+      if (c && h3) h3.parentNode.insertBefore(C.ui.agoBadge(c.completedAt), h3.nextSibling);
+    });
+    var rec = C.categoryRecency(r, catalog(r));
+    var holder = document.getElementById('rt-channels');
+    if (!holder) {
+      holder = document.createElement('p');
+      holder.id = 'rt-channels';
+      holder.className = 'text-sm text-slate-500 mb-4';
+      list.parentNode.insertBefore(holder, list);
+    }
+    holder.innerHTML = '';
+    var keys = Object.keys(rec).sort();
+    if (!keys.length) return;
+    holder.appendChild(document.createTextNode('By channel: '));
+    keys.forEach(function (k, i) {
+      var span = document.createElement('span');
+      span.setAttribute('data-rt-cat', k);
+      span.textContent = k;
+      holder.appendChild(span);
+      span.appendChild(C.ui.catBadge(rec[k]));
+      if (i < keys.length - 1) holder.appendChild(document.createTextNode(' \u00b7 '));
+    });
+  }
 
 
-  var HAS = { review: true, reminders: true, recency: false, diary: false };
+  var HAS = { review: true, reminders: true, recency: true, diary: false };
   global.LearnytRetention = { get: get, onLessons: onLessons };
   document.addEventListener('learnyt:lessons-rendered', function (e) { if (global.LearnytRetention.onLessons) global.LearnytRetention.onLessons((e.detail && e.detail.lessons) || []); });
   function boot() {
