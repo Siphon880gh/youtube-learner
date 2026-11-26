@@ -306,7 +306,9 @@
           ' learn topics' +
           (lesson.diagramCount ? ' · ' + lesson.diagramCount + ' diagrams' : '');
         return (
-          '<li><a href="lesson.php?v=' +
+          '<li data-rt-unit="lesson:' +
+          escapeHtml(lesson.id) +
+          '"><a href="lesson.php?v=' +
           encodeURIComponent(lesson.id) +
           '" class="group block rounded-xl border border-slate-200 bg-white p-5 hover:border-slate-300 hover:shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900">' +
           '<div class="flex gap-4">' +
@@ -328,6 +330,11 @@
         );
       })
       .join('');
+    // Learning retention (assets/js/retention.js) adds days-ago badges and the Home pace panel.
+    global.LEARNYT_RENDERED_LESSONS = merged;
+    try {
+      document.dispatchEvent(new CustomEvent('learnyt:lessons-rendered', { detail: { lessons: merged } }));
+    } catch (e3) {}
   }
 
   function initImport() {
@@ -529,7 +536,9 @@
       chronoUl.innerHTML = (lesson.chronologicalToc || [])
         .map(function (item) {
           return (
-            '<li><a href="lesson.php?v=' +
+            '<li data-rt-unit="lesson:' +
+          escapeHtml(lesson.id) +
+          '"><a href="lesson.php?v=' +
             encodeURIComponent(cfg.videoId) +
             '&t=' +
             Math.floor(item.start || 0) +
@@ -560,7 +569,9 @@
           var st = src.start || 0;
           var en = src.end != null ? src.end : st;
           return (
-            '<li><a href="lesson.php?v=' +
+            '<li data-rt-unit="lesson:' +
+          escapeHtml(lesson.id) +
+          '"><a href="lesson.php?v=' +
             encodeURIComponent(cfg.videoId) +
             '&t=' +
             Math.floor(st) +

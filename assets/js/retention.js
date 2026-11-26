@@ -61,13 +61,55 @@
     box.addEventListener('click', function () { var x = unit(); u.title = x.title; u.path = x.path; }, true);
   }
 
+  var lastLessons = null;
+  function onLessons(lessons) {
+    lastLessons = lessons;
+    var r = get();
+    r.catalog = lessons.map(function (l) { return { id: 'lesson:' + l.id, title: l.title || l.id, path: [l.channel || 'Unknown channel'] }; });
+    save(r);
+    drawHome();
+    if (HAS.recency) decorateList();
+  }
+  function drawHome() {
+    var list = document.getElementById('lesson-list');
+    if (!list) return;
+    var sec = document.getElementById('rt-home');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'rt-home';
+      sec.className = 'mx-auto max-w-3xl px-4 sm:px-6 pb-6';
+      var wrap = list.closest('section');
+      wrap.parentNode.insertBefore(sec, wrap);
+    }
+    var r = get();
+    var cat = catalog(r);
+    var order = cat.map(function (u) { return u.id; }).reverse(); // oldest import first
+    var nextId = C.nextUnit(r, order);
+    var next = nextId ? cat.filter(function (u) { return u.id === nextId; })[0] : null;
+    var done = cat.filter(function (u) { return r.completions[u.id]; }).length;
+    var stale = [];
+    if (HAS.recency) {
+      var rec = C.categoryRecency(r, cat);
+      stale = C.staleCategories(rec, 14).map(function (k) { return { key: k, days: rec[k].ago.days }; });
+    }
+    C.ui.renderHome(sec, {
+      get: get, save: save, labels: LABELS, quizGoal: false,
+      continueHref: next ? unitHref(next.id) : null, continueTitle: next ? next.title : '',
+      modules: cat.length ? [{ title: 'your lessons', total: cat.length, remaining: cat.length - done }] : [],
+      dueReviews: HAS.review ? dueCount : 0, reviewHref: 'review.php',
+      diaryHref: HAS.diary ? 'diary.php' : null, stale: stale, badges: true,
+      onReminder: function () { if (HAS.reminders) schedule(); }
+    });
+    var rv = sec.querySelector('[data-rt-reviews] a');
+    if (rv) rv.textContent = 'Review ' + dueCount + ' due card' + (dueCount === 1 ? '' : 's');
+  }
 
 
 
 
 
   var HAS = { review: false, reminders: false, recency: false, diary: false };
-  global.LearnytRetention = { get: get };
+  global.LearnytRetention = { get: get, onLessons: onLessons };
   document.addEventListener('learnyt:lessons-rendered', function (e) { if (global.LearnytRetention.onLessons) global.LearnytRetention.onLessons((e.detail && e.detail.lessons) || []); });
   function boot() {
     initLessonPage();
