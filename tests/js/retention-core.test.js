@@ -31,7 +31,7 @@ test('complete writes completedAt, log fields; re-complete updates date not uniq
   assert.strictEqual(Object.keys(r.completions).length, 1);
   assert.ok(r.completions.a.completedAt.startsWith('2026-11-05'));
   assert.strictEqual(r.completions.a.count, 2);
-  assert.strictEqual(C.todayCounts(r, at('2026-11-05')).lessons, 1);
+  assert.strictEqual(C.todayCounts(r, at('2026-11-05')).lessons, 0.5); // a re-complete is a review: half credit
   assert.strictEqual(r.lastUnitId, 'a');
 });
 
@@ -307,4 +307,72 @@ test('nextHighlight: learned, then not yet learned, then off; junk starts the cy
 test('streak tone: 0-2 days red (low), 3-4 orange (mid), 5+ green (high)', () => {
   assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 30].map(C.streakTone), ['low', 'low', 'low', 'mid', 'mid', 'high', 'high', 'high']);
   assert.strictEqual(C.streakTone(undefined), 'low');
+});
+
+// ---- v17: re-complete is a review, half credit, once per item per day
+test('review: re-complete on a later day counts 0.5, logs a Reviewed entry, keeps unique totals and streak', () => {
+  const r = fresh();
+  C.complete(r, U('a'), { now: at('2026-11-01') });
+  C.complete(r, U('b'), { now: at('2026-11-02') });
+  assert.strictEqual(C.reviewState(r, 'a', at('2026-11-02')), 'reviewable');
+  assert.strictEqual(C.reviewState(r, 'b', at('2026-11-02')), 'done-today');
+  assert.strictEqual(C.reviewState(r, 'c', at('2026-11-02')), 'open');
+  const res = C.complete(r, U('a'), { now: at('2026-11-02') });
+  assert.ok(res.review && res.counted && !res.first);
+  assert.strictEqual(C.reviewState(r, 'a', at('2026-11-02')), 'reviewed-today');
+  assert.strictEqual(C.todayCounts(r, at('2026-11-02')).lessons, 1.5);
+  assert.strictEqual(Object.keys(r.completions).length, 2);
+  const last = r.history[r.history.length - 1];
+  assert.ok(last.review && last.credit === 0.5 && last.first === false);
+  assert.strictEqual(C.streak(r, at('2026-11-02')).current, 2);
+});
+
+test('review: at most one credit per item per day; first completion today blocks a same-day review', () => {
+  const r = fresh();
+  C.complete(r, U('a'), { now: at('2026-11-01') });
+  C.complete(r, U('a'), { now: at('2026-11-03', '09') });
+  const again = C.complete(r, U('a'), { now: at('2026-11-03', '15') });
+  assert.ok(again.review && !again.counted);
+  assert.strictEqual(C.todayCounts(r, at('2026-11-03')).lessons, 0.5);
+  C.complete(r, U('b'), { now: at('2026-11-03') });
+  const same = C.complete(r, U('b'), { now: at('2026-11-03', '16') });
+  assert.ok(!same.counted);
+  assert.strictEqual(C.todayCounts(r, at('2026-11-03')).lessons, 1.5);
+  C.complete(r, U('a'), { now: at('2026-11-04') });
+  assert.strictEqual(C.todayCounts(r, at('2026-11-04')).lessons, 0.5);
+});
+
+test('review: counts and messages show halves without float noise', () => {
+  assert.strictEqual(C.plural(1.5, 'lesson', 'lessons'), '1.5 lessons');
+  assert.strictEqual(C.plural(1, 'lesson', 'lessons'), '1 lesson');
+  assert.strictEqual(C.plural(0.5, 'lesson', 'lessons'), '0.5 lessons');
+  assert.strictEqual(C.plural(0.1 + 0.2 + 1.2, 'lesson', 'lessons'), '1.5 lessons');
+  assert.strictEqual(C.fmtNum(2.0000001), '2');
+  assert.strictEqual(C.half(1.26), 1.5);
+});
+
+test('review: weekly recap and milestones — reviews add halves, first-completion milestones count unique items', () => {
+  const r = fresh();
+  C.complete(r, U('a'), { now: at('2026-11-02') });
+  C.complete(r, U('a'), { now: at('2026-11-03') });
+  C.complete(r, U('a'), { now: at('2026-11-04') });
+  assert.strictEqual(C.weekly(r, at('2026-11-04')).lessons, 2);
+  const ms = C.milestoneProgress(r, at('2026-11-04'), { badges: true, modules: [{ title: 'm', done: 1, total: 3 }] });
+  assert.ok(ms);
+  assert.strictEqual(Object.keys(r.completions).length, 1);
+});
+
+test('review: reviewLabel wording per state', () => {
+  assert.deepStrictEqual(C.reviewLabel('open', 'Mark done'), { text: 'Mark done', disabled: false });
+  assert.deepStrictEqual(C.reviewLabel('reviewable'), { text: 'Mark reviewed', disabled: false });
+  assert.deepStrictEqual(C.reviewLabel('reviewed-today'), { text: 'Reviewed', disabled: true });
+  assert.strictEqual(C.reviewLabel('done-today', 'x', 'Practiced today').text, 'Practiced today');
+});
+
+test('review: a first completion today wins over a zero-credit same-day repeat logged by a bridge', () => {
+  const r = fresh();
+  C.complete(r, U('a'), { now: at('2026-11-03', '09') });
+  r.history.push({ unitId: 'a', at: at('2026-11-03', '12').toISOString(), kind: 'lesson', review: true, credit: 0, first: false });
+  assert.strictEqual(C.reviewState(r, 'a', at('2026-11-03', '13')), 'done-today');
+  assert.strictEqual(C.todayCounts(r, at('2026-11-03')).lessons, 1);
 });
