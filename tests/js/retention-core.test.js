@@ -376,3 +376,28 @@ test('review: a first completion today wins over a zero-credit same-day repeat l
   assert.strictEqual(C.reviewState(r, 'a', at('2026-11-03', '13')), 'done-today');
   assert.strictEqual(C.todayCounts(r, at('2026-11-03')).lessons, 1);
 });
+
+// ---- v18: earned badges stay reviewable
+test('badges: every badge has a description; badgeList puts earned first (newest first) with dates, locked after', () => {
+  C.BADGES.forEach((b) => assert.ok(b.desc && b.desc.length > 5, b.id));
+  const r = fresh();
+  assert.deepStrictEqual(C.badgeList(r).map((b) => b.earned), [false, false, false, false]);
+  C.complete(r, U('a'), { now: at('2026-11-01') });
+  C.updateBadges(r, {}, at('2026-11-01'));
+  C.complete(r, U('q', null, 'quiz'), { now: at('2026-11-03'), score: 1, perfect: true });
+  C.updateBadges(r, {}, at('2026-11-03'));
+  const list = C.badgeList(r);
+  assert.deepStrictEqual(list.slice(0, 2).map((b) => b.id), ['first-perfect', 'first-lesson']);
+  assert.ok(list[0].earned && list[0].earnedAt.startsWith('2026-11-03'));
+  assert.ok(list[1].earnedAt.startsWith('2026-11-01'));
+  assert.ok(list.slice(2).every((b) => !b.earned && b.earnedAt === null && b.desc));
+  assert.strictEqual(list.length, C.BADGES.length);
+});
+
+test('badges: badgeList never throws on missing or junk badge state', () => {
+  assert.strictEqual(C.badgeList({}).length, C.BADGES.length);
+  assert.strictEqual(C.badgeList(null).filter((b) => b.earned).length, 0);
+  assert.strictEqual(C.badgeList({ badges: { earned: 'x' } }).filter((b) => b.earned).length, 0);
+  assert.strictEqual(typeof C.ui.renderBadges, 'function');
+  assert.strictEqual(typeof C.ui.openBadges, 'function');
+});
