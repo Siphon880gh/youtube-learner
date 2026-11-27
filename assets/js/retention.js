@@ -167,7 +167,7 @@
   function initDiary() {
     var box = document.getElementById('rt-diary');
     if (!box) return;
-    C.ui.renderDiary(box, { get: get, hrefFor: unitHref, emptyText: 'Nothing completed yet. Use Mark lesson complete at the end of a lesson.' });
+    C.ui.renderDiary(box, { get: get, labels: LABELS, hrefFor: unitHref, emptyText: 'Nothing completed yet. Use Mark lesson complete at the end of a lesson.' });
   }
 
   var HAS = { review: true, reminders: true, recency: true, diary: true };
