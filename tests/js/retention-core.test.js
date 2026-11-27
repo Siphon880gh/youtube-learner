@@ -401,3 +401,77 @@ test('badges: badgeList never throws on missing or junk badge state', () => {
   assert.strictEqual(typeof C.ui.renderBadges, 'function');
   assert.strictEqual(typeof C.ui.openBadges, 'function');
 });
+
+// ---- v21: Learning dashboard feed
+test('hub: paceBalance says behind, ahead or on pace in halves; extra today pays off what is behind', () => {
+  const r = fresh({ lessonsPerDay: 2, quizzesPerDay: 0 });
+  C.complete(r, U('a'), { now: at('2026-11-20') });
+  assert.strictEqual(C.paceBalance(r, at('2026-11-20')).status, 'on-pace');
+  r.pace.since = '2026-11-20';
+  // Nov 20: 1 of 2, Nov 21: 0 of 2 -> 3 behind on Nov 22.
+  let b = C.paceBalance(r, at('2026-11-22'));
+  assert.strictEqual(b.status, 'behind');
+  assert.strictEqual(b.behind, 3);
+  C.complete(r, U('a'), { now: at('2026-11-22') }); // review: half credit
+  for (const id of ['b', 'c', 'd']) C.complete(r, U(id), { now: at('2026-11-22', '11') });
+  b = C.paceBalance(r, at('2026-11-22'));
+  assert.strictEqual(b.status, 'behind');
+  assert.strictEqual(b.behind, 1.5); // 3.5 today, 2 is today's pace, 1.5 extra pays 1.5 of 3
+  assert.strictEqual(C.behind(r, at('2026-11-22')).lessons, 3);
+  const q = fresh({ lessonsPerDay: 1, quizzesPerDay: 0 });
+  q.pace.since = '2026-11-20';
+  ['a', 'b', 'c', 'd'].forEach((id) => C.complete(q, U(id), { now: at('2026-11-20') }));
+  b = C.paceBalance(q, at('2026-11-21'));
+  assert.strictEqual(b.status, 'ahead');
+  assert.strictEqual(b.ahead, 3);
+  assert.strictEqual(C.paceBalance(q, at('2026-12-01')).status, 'stalled');
+  assert.strictEqual(C.paceBalance(fresh(), at('2026-12-01')).status, 'not-started');
+});
+
+test('hub: snapshot carries pace, today, streak, badges with dates, forecast and a compact history; fromSnapshot rebuilds it', () => {
+  const r = fresh({ lessonsPerDay: 1, quizzesPerDay: 1 });
+  for (let d = 20; d <= 26; d++) C.complete(r, U('u' + d), { now: at('2026-11-' + d) });
+  C.updateBadges(r, {}, at('2026-11-26'));
+  const cfg = { get: () => r, title: 'Demo', hub: { id: 'demo', name: 'Demo app', home: 'http://x.test/demo/' }, quizGoal: false, badges: true, modules: [{ title: 'all', total: 20, remaining: 13 }] };
+  const s = C.hub.snapshot(cfg, at('2026-11-26', '18'));
+  assert.strictEqual(s.id, 'demo');
+  assert.strictEqual(s.name, 'Demo app');
+  assert.strictEqual(s.pace.quizzesPerDay, 0); // quizGoal false
+  assert.strictEqual(s.today.goal, 1);
+  assert.ok(s.today.met);
+  assert.strictEqual(s.streak.current, 7);
+  assert.strictEqual(s.streak.tone, 'high');
+  assert.strictEqual(s.units.done, 7);
+  assert.strictEqual(s.units.total, 20);
+  assert.ok(s.forecast && s.forecast.date);
+  assert.strictEqual(s.badges.kind, 'badges');
+  assert.deepStrictEqual(s.badges.items.filter((b) => b.earnedAt).map((b) => b.id).sort(), ['first-lesson', 'streak-7']);
+  assert.strictEqual(s.history.length, 7);
+  assert.doesNotThrow(() => JSON.stringify(s));
+  const back = C.hub.fromSnapshot(s);
+  assert.strictEqual(C.streak(back, at('2026-11-26', '18')).current, 7);
+  assert.strictEqual(C.paceBalance(back, at('2026-11-28')).status, 'behind');
+  assert.strictEqual(C.paceBalance(back, at('2026-11-28')).behind, 1);
+  const ms = C.hub.snapshot({ get: () => r, hub: { id: 'm' }, milestoneList: ['10 lessons', { name: '25 lessons', locked: true, desc: 'Finish 15 more.' }] }, at('2026-11-26'));
+  assert.strictEqual(ms.badges.kind, 'milestones');
+  assert.deepStrictEqual(ms.badges.items.map((x) => x.reached), [true, false]);
+  const own = C.hub.snapshot({ get: () => r, hub: { id: 'o' }, hubBadges: () => [{ id: 'x', name: 'X', desc: 'd', earnedAt: '2026-11-01T10:00:00Z' }] }, at('2026-11-26'));
+  assert.strictEqual(own.badges.items[0].id, 'x');
+});
+
+test('hub: publish respects cfg.hub false and the dashboard tracking switch', () => {
+  const store = {};
+  global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  try {
+    const r = fresh();
+    C.complete(r, U('a'), { now: at('2026-11-20') });
+    assert.strictEqual(C.hub.publish({ get: () => r, hub: false }), null);
+    const snap = C.hub.publish({ get: () => r, hub: { id: 'p', name: 'P' } });
+    assert.ok(snap && store[C.hub.PREFIX + 'p']);
+    store[C.hub.SETTINGS] = JSON.stringify({ disabled: { p: true } });
+    delete store[C.hub.PREFIX + 'p'];
+    assert.strictEqual(C.hub.publish({ get: () => r, hub: { id: 'p' } }), null);
+    assert.ok(!store[C.hub.PREFIX + 'p']);
+    assert.strictEqual(C.hub.enabled('q'), true);
+  } finally { delete global.localStorage; }
+});
