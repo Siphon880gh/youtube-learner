@@ -102,6 +102,8 @@
     }
     return {
       get: get, save: save, labels: LABELS, quizGoal: false, title: 'YouTube Learner',
+      // Learning dashboard feed (weng/app/learning-dashboard): this app's id and name there.
+      hub: { id: 'youtube-learner', name: 'YouTube Learner' },
       theme: { surface: 'var(--rt-yt-surface)', ink: 'var(--rt-yt-ink)', heading: 'var(--rt-yt-heading)', muted: 'var(--rt-yt-muted)', line: 'var(--rt-yt-line)', accent: 'var(--rt-yt-accent)', accentInk: 'var(--rt-yt-accent-ink)', accentSoft: 'var(--rt-yt-accent-soft)', radius: '12px', font: 'Inter, ui-sans-serif, system-ui, sans-serif' },
       highlight: { cards: 'li[data-rt-unit]', idOf: function (li) { return li.getAttribute('data-rt-unit'); } },
       continueHref: next ? unitHref(next.id) : null, continueTitle: next ? next.title : '',
