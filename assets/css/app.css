@@ -191,14 +191,19 @@
 }
 
 /* Native details summary marker hide for cleaner UI */
-#workflow details > summary::-webkit-details-marker,
-#import details > summary::-webkit-details-marker {
+#create-lesson > summary::-webkit-details-marker,
+#workflow > summary::-webkit-details-marker,
+#import > summary::-webkit-details-marker {
   display: none;
 }
-#workflow details > summary,
-#import details > summary {
+#create-lesson > summary,
+#workflow > summary,
+#import > summary {
   list-style: none;
 }
+#create-lesson > summary .create-lesson__hide { display: none; }
+#create-lesson[open] > summary .create-lesson__show { display: none; }
+#create-lesson[open] > summary .create-lesson__hide { display: inline; }
 
 
 /* Diagram lightbox */

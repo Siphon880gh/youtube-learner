@@ -12,7 +12,7 @@ $dueCount = count($srs->due());
 
 layout_header('Home', array('nav' => 'home'));
 ?>
-<div class="mx-auto max-w-3xl px-4 sm:px-6 pt-16 pb-8">
+<div class="mx-auto max-w-3xl px-4 sm:px-6 pt-16">
   <p class="yt-kicker text-sm font-medium tracking-wide uppercase text-slate-500 mb-4">
     <?= yt_play_mark(16, 'yt-kicker__mark') ?>
     <span>Learn from YouTube</span>
@@ -21,7 +21,17 @@ layout_header('Home', array('nav' => 'home'));
     Turn YouTube into interactive study modules
   </h1>
   <?= yt_player_motif('mb-6') ?>
-  <p class="text-lg text-slate-600 leading-relaxed mb-6 max-w-readable">
+</div>
+
+<section class="mx-auto max-w-3xl px-4 sm:px-6 pb-12">
+  <details id="create-lesson" class="rounded-xl border border-slate-200 bg-white open:shadow-sm">
+    <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-xl [&::-webkit-details-marker]:hidden">
+      <span class="text-xl font-semibold text-slate-900">Create my own lesson from a video</span>
+      <span class="create-lesson__show text-sm text-slate-500 shrink-0">Show</span>
+      <span class="create-lesson__hide text-sm text-slate-500 shrink-0">Hide</span>
+    </summary>
+    <div class="px-5 pb-6 border-t border-slate-100 pt-5 space-y-6">
+  <p class="text-lg text-slate-600 leading-relaxed max-w-readable">
     You don’t paste URLs into a web form
     <span class="relative inline-flex align-middle ml-0.5">
       <button type="button"
@@ -48,7 +58,7 @@ layout_header('Home', array('nav' => 'home'));
     <strong class="font-medium text-slate-800">Sync to demo</strong> so any visitor of this app can open it.
   </p>
 
-  <details class="group mb-10 max-w-readable rounded-xl border border-slate-200 bg-white text-sm text-slate-600 leading-relaxed open:shadow-sm">
+  <details class="group rounded-xl border border-slate-200 bg-white text-sm text-slate-600 leading-relaxed open:shadow-sm">
     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-slate-800 hover:bg-slate-50 rounded-xl [&::-webkit-details-marker]:hidden">
       Why bring your own AI?
       <span class="text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
@@ -66,7 +76,7 @@ layout_header('Home', array('nav' => 'home'));
     </div>
   </details>
 
-  <div class="flex flex-wrap gap-3 mt-8 mb-10">
+  <div class="flex flex-wrap gap-3">
     <a href="#workflow" class="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-medium text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
       <?= yt_play_mark(16) ?>
       Open in AI harness → paste YouTube URL
@@ -79,11 +89,9 @@ layout_header('Home', array('nav' => 'home'));
       Sync to demo
     </button>
   </div>
-  <p id="sync-status" class="text-sm text-slate-500 mb-8 hidden" role="status" aria-live="polite"></p>
-</div>
+  <p id="sync-status" class="text-sm text-slate-500 hidden" role="status" aria-live="polite"></p>
 
-<section id="workflow" class="mx-auto max-w-3xl px-4 sm:px-6 pb-16">
-  <details class="group rounded-xl border border-slate-200 bg-white open:shadow-sm">
+  <details id="workflow" class="group rounded-xl border border-slate-200 bg-white open:shadow-sm">
     <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-xl">
       <span class="text-xl font-semibold text-slate-900">Six-step harness workflow</span>
       <span class="text-sm text-slate-500 group-open:hidden">Show</span>
@@ -125,10 +133,8 @@ layout_header('Home', array('nav' => 'home'));
       </p>
     </div>
   </details>
-</section>
 
-<section id="import" class="mx-auto max-w-3xl px-4 sm:px-6 pb-12">
-  <details class="group rounded-xl border border-slate-200 bg-white open:shadow-sm">
+  <details id="import" class="group rounded-xl border border-slate-200 bg-white open:shadow-sm">
     <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-xl">
       <span class="text-xl font-semibold text-slate-900">Import lesson JSON</span>
       <span class="text-sm text-slate-500 group-open:hidden">Show</span>
@@ -150,6 +156,8 @@ layout_header('Home', array('nav' => 'home'));
         </button>
         <span id="import-status" class="text-sm text-slate-500 self-center" role="status"></span>
       </div>
+    </div>
+  </details>
     </div>
   </details>
 </section>
@@ -220,6 +228,21 @@ layout_header('Home', array('nav' => 'home'));
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') setOpen(false);
     });
+  })();
+  (function () {
+    var parent = document.getElementById('create-lesson');
+    function openPiece(id) {
+      if (parent) parent.open = true;
+      var node = document.getElementById(id);
+      if (node && node.tagName === 'DETAILS') node.open = true;
+    }
+    document.querySelectorAll('a[href="#workflow"], a[href="#import"]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        openPiece(a.getAttribute('href').slice(1));
+      });
+    });
+    var hash = location.hash.replace('#', '');
+    if (hash === 'workflow' || hash === 'import' || hash === 'create-lesson') openPiece(hash);
   })();
 </script>
 <?php
