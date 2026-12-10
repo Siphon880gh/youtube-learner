@@ -1,5 +1,11 @@
 /* YouTube Learner — small extras beyond Tailwind CDN */
 
+/* Home progress card. Shared .rt-home styles add a 1.25rem vertical margin;
+   the column wrapper already supplies the same gap as the other home panels. */
+#rt-home.rt-ui {
+  margin: 0;
+}
+
 :root {
   color-scheme: light;
 }

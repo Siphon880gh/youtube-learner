@@ -76,11 +76,16 @@
     if (!list) return;
     var sec = document.getElementById('rt-home');
     if (!sec) {
+      // The card styles set margin: 1.25rem 0, which would cancel mx-auto if those
+      // classes lived on the card. Keep the centered column on a wrapper instead,
+      // so this panel lines up with the workflow, import, and lesson cards.
+      var outer = document.createElement('div');
+      outer.className = 'mx-auto max-w-3xl px-4 sm:px-6 pb-12';
       sec = document.createElement('section');
       sec.id = 'rt-home';
-      sec.className = 'mx-auto max-w-3xl px-4 sm:px-6 pb-6';
+      outer.appendChild(sec);
       var wrap = list.closest('section');
-      wrap.parentNode.insertBefore(sec, wrap);
+      wrap.parentNode.insertBefore(outer, wrap);
     }
     C.ui.renderHome(sec, homeCfg());
     var rv = sec.querySelector('[data-rt-reviews] a');
