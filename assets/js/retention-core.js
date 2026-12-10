@@ -1479,7 +1479,7 @@
   }
   function headline(m, cfg) {
     if (m.met) return 'Today\u2019s pace is done';
-    if (cfg.continueTitle) return (m.r.history.length ? 'Next up: ' : 'Start with ') + cfg.continueTitle;
+    if (cfg.continueTitle) return (m.r.history.length ? 'Next up: ' : 'Or study with ') + cfg.continueTitle;
     return 'Ready for today\u2019s ' + m.w.lesson;
   }
   function subline(m) {
